@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkDesk — Your work tools, all in one place</title>
+
+  <!-- Load Plus Jakarta Sans from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configure Tailwind theme tokens for restrained corporate palette and typography -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F6F8FB',
+            surface: '#FFFFFF',
+            navy: '#0F2342',
+            slateInk: '#475569',
+            accent: '#1D63ED',
+            accentHover: '#154EC2',
+            accentTint: '#EEF4FF',
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 35, 66, 0.05), 0 1px 2px -1px rgba(15, 35, 66, 0.04)',
+            cardHover: '0 12px 24px -8px rgba(15, 35, 66, 0.10), 0 4px 10px -4px rgba(29, 99, 237, 0.08)',
+            header: '0 1px 2px 0 rgba(15, 35, 66, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Ensure smooth scrolling and prevent accidental horizontal scroll */
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: #F6F8FB;
+      color: #0F2342;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Crisp keyboard-accessible focus rings across interactive elements */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    label:focus-within {
+      outline: 2px solid #1D63ED;
+      outline-offset: 2px;
+    }
+
+    /* Subtle transition for interactive cards and links */
+    .tool-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Custom radio segmented control active styling via peer/checked state */
+    .category-radio:checked + .category-label {
+      background-color: #FFFFFF;
+      color: #0F2342;
+      box-shadow: 0 1px 2px rgba(15, 35, 66, 0.08);
+      border-color: #CBD5E1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-navy font-sans antialiased">
+  <!-- Skip link for keyboard and screen-reader users -->
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+  >
+    Skip to work tools
+  </a>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 w-full bg-surface/95 backdrop-blur-sm border-b border-slate-200/80 shadow-header">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between gap-3 sm:gap-6">
+        <!-- Wordmark -->
+        <div class="flex items-center shrink-0">
+          <a
+            href="#top"
+            id="wordmark-link"
+            class="inline-flex items-center gap-2.5 rounded-lg py-1.5 pr-2 text-lg sm:text-xl font-bold tracking-tight text-navy hover:text-accent transition-colors"
+          >
+            <span
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accentTint text-accent border border-blue-200/70"
+              aria-hidden="true"
+            >
+              <!-- Simple geometric workspace grid mark -->
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="6" height="6" rx="1.2" />
+                <rect x="11" y="3" width="6" height="6" rx="1.2" />
+                <rect x="3" y="11" width="6" height="6" rx="1.2" />
+                <rect x="11" y="11" width="6" height="6" rx="1.2" />
+              </svg>
+            </span>
+            <span>WorkDesk</span>
+          </a>
+        </div>
+
+        <!-- Search Control (filters tool cards in real time by name or description) -->
+        <div class="flex-1 max-w-md">
+          <div class="relative flex items-center">
+            <label for="tool-search-input" class="sr-only">
+              Search work tools by name or description
+            </label>
+            <span
+              class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"
+              aria-hidden="true"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+              </svg>
+            </span>
+            <input
+              id="tool-search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Search tools..."
+              aria-describedby="search-results-status"
+              class="w-full rounded-lg border border-slate-200 bg-canvas py-2 pl-9 pr-9 text-sm text-navy placeholder:text-slate-400 hover:border-slate-300 focus:bg-surface focus:border-accent transition-colors"
+            />
+            <button
+              id="clear-search-btn"
+              type="button"
+              aria-label="Clear search query"
+              class="hidden absolute inset-y-0 right-0 items-center pr-2.5 text-slate-400 hover:text-navy rounded-r-lg transition-colors"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 6l8 8M14 6l-8 8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Help / Support Action Button -->
+        <div class="flex items-center shrink-0">
+          <button
+            id="help-support-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="support-modal"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 sm:px-3.5 py-2 text-sm font-medium text-navy hover:bg-accentTint hover:border-blue-200 hover:text-accent transition-colors cursor-pointer"
+          >
+            <svg class="h-4 w-4 text-accent shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="M7.8 7.6a2.3 2.3 0 0 1 4.4.8c0 1.6-2.2 2.1-2.2 3.6" stroke-linecap="round" />
+              <circle cx="10" cy="14.5" r="0.8" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Help</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="flex-1 w-full">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20">
+      <!-- Welcome Section -->
+      <section aria-labelledby="welcome-heading" class="max-w-2xl">
+        <h1
+          id="welcome-heading"
+          class="text-3xl sm:text-4xl font-bold tracking-tight text-navy leading-tight"
+        >
+          Your work tools, all in one place
+        </h1>
+        <p class="mt-3 text-base sm:text-lg text-slateInk leading-relaxed">
+          Quick access to everyday internal applications for scheduling, spreadsheets, and travel allowances.
+        </p>
+      </section>
+
+      <!-- Filter & Cards Section -->
+      <section aria-labelledby="tools-section-heading" class="mt-9 sm:mt-11">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200/80">
+          <div>
+            <h2 id="tools-section-heading" class="text-sm font-semibold uppercase tracking-wider text-slateInk">
+              Available tools
+            </h2>
+          </div>
+
+          <!-- Category Filter Control using semantic radio inputs & labels -->
+          <fieldset class="m-0 p-0 border-0 min-w-0">
+            <legend class="sr-only">Filter tools by category</legend>
+            <div
+              id="category-filter-group"
+              class="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-200/70 p-1 max-w-full"
+            >
+              <!-- Populated cleanly from PORTAL_TOOLS categories in script -->
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Live screen-reader and subtle visual count status -->
+        <div class="mt-4 mb-5 flex items-center justify-between gap-4 min-h-[1.25rem]">
+          <p id="search-results-status" role="status" aria-live="polite" class="text-xs sm:text-sm text-slateInk">
+            Showing 3 of 3 tools
+          </p>
+        </div>
+
+        <!-- Tool Cards Grid (3 cols desktop, 2 cols tablet, 1 col mobile) -->
+        <div
+          id="tools-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+        >
+          <!-- Cards are rendered here from PORTAL_TOOLS -->
+        </div>
+
+        <!-- Friendly Empty State (hidden by default) -->
+        <div
+          id="empty-state"
+          hidden
+          class="mt-2 rounded-2xl border border-slate-200 bg-surface px-6 py-12 text-center shadow-card"
+        >
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accentTint text-accent mb-4" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" stroke-linecap="round" />
+              <path d="M8.8 11h4.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-navy">No matching tools found</h3>
+          <p id="empty-state-message" class="mt-1.5 max-w-md mx-auto text-sm text-slateInk leading-relaxed">
+            No tools match your current search or selected category. Try clearing your filter to view all available tools.
+          </p>
+          <div class="mt-6">
+            <button
+              id="reset-filters-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accentHover transition-colors cursor-pointer"
+            >
+              Reset filters
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Clean Corporate Footer -->
+  <footer id="portal-footer" class="mt-auto border-t border-slate-200/90 bg-surface">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-sm">
+        <div>
+          <p class="font-semibold text-navy">WorkDesk Portal</p>
+          <p class="mt-1.5 text-slateInk leading-relaxed">
+            Central directory linking to existing workplace utilities. Each application opens in its own browser tab.
+          </p>
+        </div>
+
+        <div>
+          <p class="font-semibold text-navy">Support &amp; Contact</p>
+          <p class="mt-1.5 text-slateInk leading-relaxed">
+            Internal Helpdesk Placeholder ·
+            <a
+              href="mailto:support@example.org"
+              class="font-medium text-accent hover:text-accentHover underline underline-offset-2"
+            >
+              support@example.org
+            </a>
+          </p>
+          <p class="mt-1 text-slateInk">
+            Support hours: Monday to Friday, 9:00 AM to 5:30 PM
+          </p>
+        </div>
+
+        <div class="md:text-right flex flex-col md:justify-between">
+          <div>
+            <p class="font-medium text-navy">Need link or access assistance?</p>
+            <button
+              id="footer-support-trigger"
+              type="button"
+              class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accentHover cursor-pointer"
+            >
+              <span>View support details</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="mt-4 md:mt-2 text-xs text-slate-500">
+            © <span id="current-year">2026</span> WorkDesk. Placeholder contact details can be updated as needed.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Support Contact Modal Dialog -->
+  <div
+    id="support-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="support-modal-title"
+    aria-describedby="support-modal-desc"
+    hidden
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/40 backdrop-blur-[2px]"
+  >
+    <div
+      id="support-modal-panel"
+      class="w-full max-w-md rounded-2xl border border-slate-200 bg-surface p-6 shadow-xl"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="support-modal-title" class="text-lg font-bold text-navy">
+            Portal Support &amp; Help
+          </h2>
+          <p id="support-modal-desc" class="mt-1 text-sm text-slateInk">
+            Placeholder contact information for questions about WorkDesk links.
+          </p>
+        </div>
+        <button
+          id="close-support-modal-btn"
+          type="button"
+          aria-label="Close support dialog"
+          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-navy transition-colors cursor-pointer"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l8 8M14 6l-8 8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-3 rounded-xl bg-canvas p-4 border border-slate-200/80 text-sm">
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Helpdesk Team</span>
+          <span class="mt-0.5 block font-medium text-navy">Internal Helpdesk Placeholder</span>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Contact Email</span>
+          <a
+            href="mailto:support@example.org"
+            class="mt-0.5 inline-block font-medium text-accent hover:text-accentHover underline underline-offset-2"
+          >
+            support@example.org
+          </a>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Hours</span>
+          <span class="mt-0.5 block text-slateInk">Monday to Friday, 9:00 AM to 5:30 PM</span>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+        <a
+          href="#portal-footer"
+          id="jump-to-footer-link"
+          class="rounded-lg border border-slate-200 bg-surface px-4 py-2 text-sm font-medium text-navy hover:bg-slate-50 transition-colors"
+        >
+          Go to footer
+        </a>
+        <button
+          id="done-support-modal-btn"
+          type="button"
+          class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accentHover transition-colors cursor-pointer"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centralized Configuration & Interactive Portal Logic -->
+  <script>
+    /**
+     * Centralized configuration object for WorkDesk tools.
+     * Update URLs, titles, descriptions, or categories here as needed.
+     */
+    const PORTAL_TOOLS = [
+      {
+        id: 'hrdcb-task-calendar',
+        name: 'HRDCB Task Calendar',
+        url: 'https://hrdcbtaskcalendar-adewbsf4cnevccfn.malaysiawest-01.azurewebsites.net/',
+        description: 'Plan, track, and review team tasks and important dates.',
+        category: 'Planning',
+        icon: 'calendar',
+      },
+      {
+        id: 'excel-tools',
+        name: 'Excel Tools',
+        url: 'https://exceltools-hucgd4b7fpbkfmdr.malaysiawest-01.azurewebsites.net/',
+        description: 'Access practical tools to streamline everyday spreadsheet work.',
+        category: 'Spreadsheets',
+        icon: 'spreadsheet',
+      },
+      {
+        id: 'paab-overseas-subsistence-calculator',
+        name: 'PAAB Overseas Subsistence Calculator',
+        url: 'https://paab-overseas-subsistence-calculator-a7baecdvhkaag6bg.malaysiawest-01.azurewebsites.net/',
+        description: 'Estimate overseas subsistence allowances for work travel.',
+        category: 'Travel & Finance',
+        icon: 'calculator',
+      },
+    ];
+
+    /**
+     * Returns a distinct, clean inline SVG icon for each tool type.
+     * @param {string} iconType - Icon identifier ('calendar' | 'spreadsheet' | 'calculator')
+     * @returns {string} SVG markup string
+     */
+    function renderToolIcon(iconType) {
+      switch (iconType) {
+        case 'calendar':
+          return `
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+              <path d="M3.5 9.5h17" stroke-linecap="round" />
+              <path d="M8 3v4M16 3v4" stroke-linecap="round" />
+              <path d="M8 13.5h3M13 13.5h3M8 17h3" stroke-linecap="round" />
+            </svg>
+          `;
+        case 'spreadsheet':
+          return `
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3.5" y="4" width="17" height="16" rx="2.5" />
+              <path d="M3.5 9.5h17M3.5 14.5h17" />
+              <path d="M9.5 9.5v10.5M15 9.5v10.5" />
+            </svg>
+          `;
+        case 'calculator':
+          return `
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="5" y="3" width="14" height="18" rx="2.5" />
+              <rect x="8" y="6" width="8" height="3.5" rx="1" />
+              <path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke-linecap="round" stroke-width="2.2" />
+            </svg>
+          `;
+        default:
+          return `
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2.5" />
+              <path d="M8 12h8M12 8v8" stroke-linecap="round" />
+            </svg>
+          `;
+      }
+    }
+
+    /**
+     * Escapes HTML special characters to prevent markup injection when rendering text.
+     * @param {string} value
+     * @returns {string}
+     */
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Application state
+      const state = {
+        searchQuery: '',
+        selectedCategory: 'All',
+        lastFocusedElement: null,
+      };
+
+      // DOM element references
+      const searchInput = document.getElementById('tool-search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const categoryFilterGroup = document.getElementById('category-filter-group');
+      const toolsGrid = document.getElementById('tools-grid');
+      const emptyState = document.getElementById('empty-state');
+      const emptyStateMessage = document.getElementById('empty-state-message');
+      const resetFiltersBtn = document.getElementById('reset-filters-btn');
+      const statusText = document.getElementById('search-results-status');
+      const wordmarkLink = document.getElementById('wordmark-link');
+
+      // Support modal elements
+      const helpSupportBtn = document.getElementById('help-support-btn');
+      const footerSupportTrigger = document.getElementById('footer-support-trigger');
+      const supportModal = document.getElementById('support-modal');
+      const closeSupportModalBtn = document.getElementById('close-support-modal-btn');
+      const doneSupportModalBtn = document.getElementById('done-support-modal-btn');
+      const jumpToFooterLink = document.getElementById('jump-to-footer-link');
+
+      // Dynamic copyright year
+      const yearEl = document.getElementById('current-year');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      /**
+       * Builds unique category options from PORTAL_TOOLS prefixed with 'All'.
+       * @returns {string[]}
+       */
+      function getCategories() {
+        const unique = [];
+        for (const tool of PORTAL_TOOLS) {
+          if (tool.category && !unique.includes(tool.category)) {
+            unique.push(tool.category);
+          }
+        }
+        return ['All', ...unique];
+      }
+
+      /**
+       * Renders the radio/label category filter control.
+       */
+      function renderCategoryFilters() {
+        const categories = getCategories();
+        categoryFilterGroup.innerHTML = categories
+          .map((category, index) => {
+            const inputId = `category-option-${index}`;
+            const isChecked = category === state.selectedCategory;
+            return `
+              <div class="relative">
+                <input
+                  id="${inputId}"
+                  type="radio"
+                  name="tool-category"
+                  value="${escapeHtml(category)}"
+                  ${isChecked ? 'checked' : ''}
+                  class="category-radio sr-only"
+                />
+                <label
+                  for="${inputId}"
+                  class="category-label inline-flex items-center rounded-lg border border-transparent px-3 py-1.5 text-xs sm:text-sm font-medium text-slateInk hover:text-navy cursor-pointer transition-all select-none"
+                >
+                  ${escapeHtml(category)}
+                </label>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      /**
+       * Filters PORTAL_TOOLS by current search query and selected category.
+       * @returns {Array<Object>}
+       */
+      function getFilteredTools() {
+        const normalizedQuery = state.searchQuery.trim().toLowerCase();
+
+        return PORTAL_TOOLS.filter((tool) => {
+          const matchesCategory =
+            state.selectedCategory === 'All' || tool.category === state.selectedCategory;
+
+          if (!matchesCategory) {
+            return false;
+          }
+
+          if (!normalizedQuery) {
+            return true;
+          }
+
+          const haystack = `${tool.name} ${tool.description} ${tool.category}`.toLowerCase();
+          return haystack.includes(normalizedQuery);
+        });
+      }
+
+      /**
+       * Renders filtered tool cards, updates status text, and toggles the empty state.
+       */
+      function renderTools() {
+        const filtered = getFilteredTools();
+        const totalCount = PORTAL_TOOLS.length;
+        const hasSearch = state.searchQuery.trim().length > 0;
+        const hasCategory = state.selectedCategory !== 'All';
+
+        // Toggle clear button visibility
+        clearSearchBtn.classList.toggle('hidden', !hasSearch);
+        clearSearchBtn.classList.toggle('flex', hasSearch);
+
+        // Update live status message
+        if (filtered.length === 0) {
+          statusText.textContent = 'Showing 0 matching tools';
+        } else if (!hasSearch && !hasCategory) {
+          statusText.textContent = `Showing ${filtered.length} of ${totalCount} tools`;
+        } else {
+          const noun = filtered.length === 1 ? 'tool' : 'tools';
+          statusText.textContent = `Showing ${filtered.length} matching ${noun}`;
+        }
+
+        if (filtered.length === 0) {
+          toolsGrid.innerHTML = '';
+          toolsGrid.hidden = true;
+          emptyState.hidden = false;
+
+          if (hasSearch && hasCategory) {
+            emptyStateMessage.textContent = `No tools matched "${state.searchQuery.trim()}" in ${state.selectedCategory}.`;
+          } else if (hasSearch) {
+            emptyStateMessage.textContent = `No tools matched "${state.searchQuery.trim()}". Try searching by tool name or task.`;
+          } else if (hasCategory) {
+            emptyStateMessage.textContent = `No tools found in the ${state.selectedCategory} category.`;
+          } else {
+            emptyStateMessage.textContent = 'No tools are currently configured.';
+          }
+          return;
+        }
+
+        emptyState.hidden = true;
+        toolsGrid.hidden = false;
+
+        toolsGrid.innerHTML = filtered
+          .map((tool) => {
+            const safeName = escapeHtml(tool.name);
+            const safeDesc = escapeHtml(tool.description);
+            const safeCategory = escapeHtml(tool.category);
+            const safeUrl = escapeHtml(tool.url);
+            const accessibleLabel = escapeHtml(`Open ${tool.name} in a new tab`);
+
+            return `
+              <article
+                data-tool-url="${safeUrl}"
+                class="tool-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-surface p-6 shadow-card hover:shadow-cardHover hover:border-blue-200 cursor-pointer"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <div
+                      class="flex h-12 w-12 items-center justify-center rounded-xl bg-accentTint text-accent border border-blue-100 group-hover:bg-accent group-hover:text-white group-hover:border-accent transition-colors"
+                    >
+                      ${renderToolIcon(tool.icon)}
+                    </div>
+                    <span class="text-xs font-medium text-slate-500 bg-canvas border border-slate-200/80 rounded-md px-2.5 py-1">
+                      ${safeCategory}
+                    </span>
+                  </div>
+
+                  <h3 class="mt-5 text-lg font-semibold text-navy group-hover:text-accent transition-colors leading-snug">
+                    ${safeName}
+                  </h3>
+
+                  <p class="mt-2 text-sm text-slateInk leading-relaxed">
+                    ${safeDesc}
+                  </p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <a
+                    href="${safeUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="${accessibleLabel}"
+                    class="tool-open-link inline-flex items-center gap-1.5 rounded-lg py-1 pr-2 text-sm font-semibold text-accent hover:text-accentHover transition-colors"
+                  >
+                    <span>Open tool</span>
+                    <svg
+                      class="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 13L13 7M13 7H8M13 7V12" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      /**
+       * Resets both search query and category filter to defaults.
+       */
+      function resetAllFilters() {
+        state.searchQuery = '';
+        state.selectedCategory = 'All';
+        searchInput.value = '';
+        renderCategoryFilters();
+        renderTools();
+        searchInput.focus();
+      }
+
+      // Event: real-time search input
+      searchInput.addEventListener('input', (event) => {
+        state.searchQuery = event.target.value;
+        renderTools();
+      });
+
+      // Event: clear search button
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        renderTools();
+        searchInput.focus();
+      });
+
+      // Event: category radio change
+      categoryFilterGroup.addEventListener('change', (event) => {
+        const target = event.target;
+        if (target && target.matches('input[name="tool-category"]')) {
+          state.selectedCategory = target.value;
+          renderTools();
+        }
+      });
+
+      // Event: reset filters button in empty state
+      resetFiltersBtn.addEventListener('click', resetAllFilters);
+
+      // Event: clicking wordmark scrolls to top cleanly
+      wordmarkLink.addEventListener('click', (event) => {
+        if (window.scrollY > 0) {
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      // Event: full card click opens the tool link in a new tab without double-firing on the <a> tag
+      toolsGrid.addEventListener('click', (event) => {
+        const clickedLink = event.target.closest('a.tool-open-link');
+        if (clickedLink) {
+          // Let native anchor behavior handle target="_blank" rel="noopener noreferrer"
+          return;
+        }
+
+        const card = event.target.closest('article[data-tool-url]');
+        if (!card) {
+          return;
+        }
+
+        const url = card.getAttribute('data-tool-url');
+        if (url) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      /**
+       * Opens the Support & Help modal and moves focus inside it.
+       * @param {HTMLElement|null} triggerEl
+       */
+      function openSupportModal(triggerEl) {
+        state.lastFocusedElement = triggerEl || document.activeElement;
+        supportModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        closeSupportModalBtn.focus();
+      }
+
+      /**
+       * Closes the Support & Help modal and returns focus to the triggering control.
+       */
+      function closeSupportModal() {
+        supportModal.hidden = true;
+        document.body.style.overflow = '';
+        if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+          state.lastFocusedElement.focus();
+        }
+        state.lastFocusedElement = null;
+      }
+
+      helpSupportBtn.addEventListener('click', () => openSupportModal(helpSupportBtn));
+      footerSupportTrigger.addEventListener('click', () => openSupportModal(footerSupportTrigger));
+      closeSupportModalBtn.addEventListener('click', closeSupportModal);
+      doneSupportModalBtn.addEventListener('click', closeSupportModal);
+
+      jumpToFooterLink.addEventListener('click', () => {
+        supportModal.hidden = true;
+        document.body.style.overflow = '';
+        state.lastFocusedElement = null;
+      });
+
+      // Close modal on backdrop click
+      supportModal.addEventListener('click', (event) => {
+        if (event.target === supportModal) {
+          closeSupportModal();
+        }
+      });
+
+      // Close modal on Escape key and trap Tab focus within modal while open
+      document.addEventListener('keydown', (event) => {
+        if (supportModal.hidden) {
+          return;
+        }
+
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeSupportModal();
+          return;
+        }
+
+        if (event.key === 'Tab') {
+          const focusable = Array.from(
+            supportModal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          ).filter((el) => !el.hasAttribute('hidden'));
+
+          if (focusable.length === 0) {
+            return;
+          }
+
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      // Initial render
+      renderCategoryFilters();
+      renderTools();
+    });
+  </script>
+</body>
+</html>
