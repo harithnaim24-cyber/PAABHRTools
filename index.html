@@ -157,23 +157,6 @@
           </div>
         </div>
 
-        <!-- Help / Support Action Button -->
-        <div class="flex items-center shrink-0">
-          <button
-            id="help-support-btn"
-            type="button"
-            aria-haspopup="dialog"
-            aria-controls="support-modal"
-            class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 sm:px-3.5 py-2 text-sm font-medium text-navy hover:bg-accentTint hover:border-blue-200 hover:text-accent transition-colors cursor-pointer"
-          >
-            <svg class="h-4 w-4 text-accent shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="10" cy="10" r="7.5" />
-              <path d="M7.8 7.6a2.3 2.3 0 0 1 4.4.8c0 1.6-2.2 2.1-2.2 3.6" stroke-linecap="round" />
-              <circle cx="10" cy="14.5" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
-            <span>Help</span>
-          </button>
-        </div>
       </div>
     </div>
   </header>
@@ -288,99 +271,12 @@
           </p>
         </div>
 
-        <div class="md:text-right flex flex-col md:justify-between">
-          <div>
-            <p class="font-medium text-navy">Need link or access assistance?</p>
-            <button
-              id="footer-support-trigger"
-              type="button"
-              class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accentHover cursor-pointer"
-            >
-              <span>View support details</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <p class="mt-4 md:mt-2 text-xs text-slate-500">
-            © <span id="current-year">2026</span> WorkDesk. Placeholder contact details can be updated as needed.
-          </p>
-        </div>
+        <p class="md:text-right text-xs text-slate-500">
+          © <span id="current-year">2026</span> WorkDesk.
+        </p>
       </div>
     </div>
   </footer>
-
-  <!-- Support Contact Modal Dialog -->
-  <div
-    id="support-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="support-modal-title"
-    aria-describedby="support-modal-desc"
-    hidden
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/40 backdrop-blur-[2px]"
-  >
-    <div
-      id="support-modal-panel"
-      class="w-full max-w-md rounded-2xl border border-slate-200 bg-surface p-6 shadow-xl"
-    >
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="support-modal-title" class="text-lg font-bold text-navy">
-            Portal Support &amp; Help
-          </h2>
-          <p id="support-modal-desc" class="mt-1 text-sm text-slateInk">
-            Placeholder contact information for questions about WorkDesk links.
-          </p>
-        </div>
-        <button
-          id="close-support-modal-btn"
-          type="button"
-          aria-label="Close support dialog"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-navy transition-colors cursor-pointer"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 6l8 8M14 6l-8 8" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="mt-5 space-y-3 rounded-xl bg-canvas p-4 border border-slate-200/80 text-sm">
-        <div>
-          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Helpdesk Team</span>
-          <span class="mt-0.5 block font-medium text-navy">Internal Helpdesk Placeholder</span>
-        </div>
-        <div>
-          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Contact Email</span>
-          <a
-            href="mailto:support@example.org"
-            class="mt-0.5 inline-block font-medium text-accent hover:text-accentHover underline underline-offset-2"
-          >
-            support@example.org
-          </a>
-        </div>
-        <div>
-          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Hours</span>
-          <span class="mt-0.5 block text-slateInk">Monday to Friday, 9:00 AM to 5:30 PM</span>
-        </div>
-      </div>
-
-      <div class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
-        <a
-          href="#portal-footer"
-          id="jump-to-footer-link"
-          class="rounded-lg border border-slate-200 bg-surface px-4 py-2 text-sm font-medium text-navy hover:bg-slate-50 transition-colors"
-        >
-          Go to footer
-        </a>
-        <button
-          id="done-support-modal-btn"
-          type="button"
-          class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accentHover transition-colors cursor-pointer"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Centralized Configuration & Interactive Portal Logic -->
   <script>
@@ -476,7 +372,6 @@
       const state = {
         searchQuery: '',
         selectedCategory: 'All',
-        lastFocusedElement: null,
       };
 
       // DOM element references
@@ -489,14 +384,6 @@
       const resetFiltersBtn = document.getElementById('reset-filters-btn');
       const statusText = document.getElementById('search-results-status');
       const wordmarkLink = document.getElementById('wordmark-link');
-
-      // Support modal elements
-      const helpSupportBtn = document.getElementById('help-support-btn');
-      const footerSupportTrigger = document.getElementById('footer-support-trigger');
-      const supportModal = document.getElementById('support-modal');
-      const closeSupportModalBtn = document.getElementById('close-support-modal-btn');
-      const doneSupportModalBtn = document.getElementById('done-support-modal-btn');
-      const jumpToFooterLink = document.getElementById('jump-to-footer-link');
 
       // Dynamic copyright year
       const yearEl = document.getElementById('current-year');
@@ -739,81 +626,6 @@
         const url = card.getAttribute('data-tool-url');
         if (url) {
           window.open(url, '_blank', 'noopener,noreferrer');
-        }
-      });
-
-      /**
-       * Opens the Support & Help modal and moves focus inside it.
-       * @param {HTMLElement|null} triggerEl
-       */
-      function openSupportModal(triggerEl) {
-        state.lastFocusedElement = triggerEl || document.activeElement;
-        supportModal.hidden = false;
-        document.body.style.overflow = 'hidden';
-        closeSupportModalBtn.focus();
-      }
-
-      /**
-       * Closes the Support & Help modal and returns focus to the triggering control.
-       */
-      function closeSupportModal() {
-        supportModal.hidden = true;
-        document.body.style.overflow = '';
-        if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-          state.lastFocusedElement.focus();
-        }
-        state.lastFocusedElement = null;
-      }
-
-      helpSupportBtn.addEventListener('click', () => openSupportModal(helpSupportBtn));
-      footerSupportTrigger.addEventListener('click', () => openSupportModal(footerSupportTrigger));
-      closeSupportModalBtn.addEventListener('click', closeSupportModal);
-      doneSupportModalBtn.addEventListener('click', closeSupportModal);
-
-      jumpToFooterLink.addEventListener('click', () => {
-        supportModal.hidden = true;
-        document.body.style.overflow = '';
-        state.lastFocusedElement = null;
-      });
-
-      // Close modal on backdrop click
-      supportModal.addEventListener('click', (event) => {
-        if (event.target === supportModal) {
-          closeSupportModal();
-        }
-      });
-
-      // Close modal on Escape key and trap Tab focus within modal while open
-      document.addEventListener('keydown', (event) => {
-        if (supportModal.hidden) {
-          return;
-        }
-
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          closeSupportModal();
-          return;
-        }
-
-        if (event.key === 'Tab') {
-          const focusable = Array.from(
-            supportModal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
-          ).filter((el) => !el.hasAttribute('hidden'));
-
-          if (focusable.length === 0) {
-            return;
-          }
-
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
         }
       });
 
